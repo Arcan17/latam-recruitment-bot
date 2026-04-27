@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RecruitAI — LATAM Recruitment Bot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh;font-size:14px}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;min-height:100vh;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid #334155}
+.sidebar-logo .brand{font-size:18px;font-weight:800;color:#38bdf8;letter-spacing:-.5px}
+.sidebar-logo .brand span{color:#e2e8f0}
+.sidebar-logo .tagline{font-size:10px;color:#475569;margin-top:2px}
+.nav{flex:1;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:#94a3b8;font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:#334155;color:#e2e8f0}
+.nav-item.active{background:#0c2035;color:#38bdf8}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.nav-section{font-size:10px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.08em;padding:12px 12px 4px}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid #334155}
+.api-status{padding:10px 12px;border-radius:8px;font-size:11px;background:#0f172a;border:1px solid #334155}
+.api-status .label{color:#64748b;margin-bottom:3px}
+.api-status .val{font-weight:600}
+.api-status.ok .val{color:#4ade80}
+.api-status.error .val{color:#f87171}
+
+/* ── Main content ── */
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:#1e293b;border-bottom:1px solid #334155;padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:700;color:#f1f5f9}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.content{flex:1;padding:28px}
+
+/* ── Cards / Panels ── */
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:24px;margin-bottom:20px}
+.card-sm{padding:16px 20px}
+.card h2{font-size:15px;font-weight:700;margin-bottom:4px;color:#f1f5f9}
+.card p.sub{font-size:12px;color:#64748b;margin-bottom:20px}
+
+/* ── Stat cards ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px}
+.stat-card .s-label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.stat-card .s-value{font-size:28px;font-weight:800;color:#f1f5f9;line-height:1}
+.stat-card .s-sub{font-size:11px;color:#475569;margin-top:4px}
+.stat-card.blue .s-value{color:#38bdf8}
+.stat-card.green .s-value{color:#4ade80}
+.stat-card.purple .s-value{color:#a78bfa}
+.stat-card.orange .s-value{color:#fb923c}
+
+/* ── Tables ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid #334155}
+td{padding:12px 12px;border-bottom:1px solid #1e293b;vertical-align:middle;color:#cbd5e1}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.td-main{font-weight:600;color:#f1f5f9}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:#0ea5e9;color:#fff}
+.btn-primary:hover{background:#0284c7}
+.btn-primary:disabled{background:#1e4060;color:#475569;cursor:not-allowed}
+.btn-outline{background:transparent;border:1px solid #334155;color:#94a3b8}
+.btn-outline:hover{border-color:#0ea5e9;color:#38bdf8}
+.btn-danger{background:transparent;border:1px solid #7f1d1d;color:#f87171}
+.btn-danger:hover{background:#450a0a}
+.btn-green{background:#16a34a;color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+
+/* ── Forms ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+label{display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;border-radius:7px;padding:9px 12px;font-size:13px;color:#e2e8f0;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:#0ea5e9}
+textarea{resize:vertical;min-height:80px}
+select option{background:#1e293b}
+
+/* ── Tags ── */
+.tags-wrap{background:#0f172a;border:1px solid #334155;border-radius:7px;padding:5px 8px;display:flex;flex-wrap:wrap;gap:5px;min-height:40px;cursor:text;transition:border .15s}
+.tags-wrap:focus-within{border-color:#0ea5e9}
+.tag{background:#0c2035;color:#38bdf8;border:1px solid #1e4060;border-radius:5px;padding:2px 8px;font-size:12px;display:flex;align-items:center;gap:4px}
+.tag button{background:none;border:none;color:#475569;cursor:pointer;font-size:14px;line-height:1}
+.tag button:hover{color:#f87171}
+.tags-wrap input{background:transparent;border:none;outline:none;color:#e2e8f0;font-size:12px;flex:1;min-width:80px;padding:1px 4px}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-pending  {background:#422006;color:#fde68a}
+.badge-sent     {background:#0c2035;color:#7dd3fc}
+.badge-viewed   {background:#14532d;color:#86efac}
+.badge-interview{background:#3b0764;color:#d8b4fe}
+.badge-rejected {background:#450a0a;color:#fca5a5}
+.badge-platform-computrabajo   {background:#7c2d12;color:#fed7aa}
+.badge-platform-computrabajo_co{background:#7c2d12;color:#fde68a}
+.badge-platform-computrabajo_ar{background:#7c2d12;color:#fca5a5}
+.badge-platform-computrabajo_pe{background:#7c2d12;color:#bbf7d0}
+.badge-platform-indeed         {background:#1a3a5c;color:#a5d8ff}
+.badge-platform-occ            {background:#1e3a5f;color:#bae6fd}
+.badge-platform-bumeran        {background:#3b1a6b;color:#d8b4fe}
+.badge-platform-trabajando     {background:#0c3b2e;color:#6ee7b7}
+.badge-platform-getonbrd       {background:#1c1c2e;color:#e9d5ff}
+.badge-platform-zonajobs    {background:#3b2a0a;color:#fde68a}
+
+/* ── Pipeline ── */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pipeline-col{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px}
+.pipeline-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pipeline-col-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b}
+.pipeline-count{background:#334155;color:#94a3b8;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700}
+.pipeline-card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border .15s}
+.pipeline-card:hover{border-color:#0ea5e9}
+.pipeline-card .pc-job{font-weight:600;font-size:13px;color:#f1f5f9;margin-bottom:2px}
+.pipeline-card .pc-company{font-size:11px;color:#64748b}
+.pipeline-card .pc-candidate{font-size:11px;color:#94a3b8;margin-top:6px}
+.pipeline-card .pc-date{font-size:10px;color:#475569;margin-top:4px}
+
+/* ── Job cards (search results) ── */
+.job-list{display:flex;flex-direction:column;gap:10px}
+.job-card{background:#0f172a;border:1px solid #334155;border-radius:9px;padding:14px 16px;display:flex;align-items:center;gap:14px;transition:border .15s}
+.job-card:hover{border-color:#0ea5e9}
+.job-info{flex:1}
+.job-title{font-weight:700;font-size:14px;color:#f1f5f9}
+.job-meta{font-size:12px;color:#64748b;margin-top:2px}
+.job-meta span+span::before{content:" · "}
+.posted-badge{color:#22c55e!important;font-weight:600}
+
+/* ── Alerts ── */
+.alert{padding:10px 14px;border-radius:7px;font-size:12px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.alert-error  {background:#450a0a;border:1px solid #7f1d1d;color:#fca5a5}
+.alert-success{background:#052e16;border:1px solid #14532d;color:#86efac}
+.alert-info   {background:#0c1a2e;border:1px solid #1e3a5f;color:#7dd3fc}
+.alert-warn   {background:#422006;border:1px solid #78350f;color:#fde68a}
+
+/* ── Pitch box ── */
+.pitch-box{background:#0f172a;border:1px solid #16a34a;border-radius:8px;padding:16px;font-size:13px;line-height:1.7;color:#d1fae5;white-space:pre-wrap}
+
+/* ── Spinner ── */
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:48px 20px;color:#475569}
+.empty .icon{font-size:36px;margin-bottom:10px}
+.empty p{font-size:13px;line-height:1.6}
+
+/* ── Divider ── */
+hr{border:none;border-top:1px solid #334155;margin:18px 0}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:28px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+
+/* ── Search bar ── */
+.search-grid{display:grid;grid-template-columns:1fr 220px auto;gap:14px;align-items:end;margin-bottom:14px}
+.search-field{display:flex;flex-direction:column;gap:6px}
+.search-field label{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+.query-wrap{display:flex;flex-direction:column;gap:6px}
+.query-wrap select,.query-wrap input{width:100%}
+.search-action{min-width:160px}
+.btn-lg{padding:11px 22px;font-size:15px;white-space:nowrap}
+@media(max-width:700px){.search-grid{grid-template-columns:1fr}.search-action{margin-top:4px}}
+
+/* ── Section header ── */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-hdr h2{font-size:18px;font-weight:700;color:#f1f5f9}
+.section-hdr p{font-size:12px;color:#64748b;margin-top:2px}
+
+/* ── Activity list ── */
+.activity-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #334155}
+.activity-item:last-child{border:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:#334155;flex-shrink:0}
+.activity-dot.pending  {background:#fbbf24}
+.activity-dot.sent     {background:#38bdf8}
+.activity-dot.viewed   {background:#4ade80}
+.activity-dot.interview{background:#a78bfa}
+.activity-dot.rejected {background:#f87171}
+.activity-text{flex:1;font-size:12px;color:#94a3b8}
+.activity-text strong{color:#e2e8f0}
+.activity-time{font-size:11px;color:#475569}
+
+/* ── Settings ── */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #334155}
+.setting-row:last-child{border:none}
+.setting-label{font-size:13px;font-weight:600;color:#e2e8f0}
+.setting-desc{font-size:11px;color:#64748b;margin-top:2px}
+.setting-val{font-size:12px;color:#94a3b8;font-family:monospace;background:#0f172a;padding:5px 10px;border-radius:5px;border:1px solid #334155}
+
+/* ── Status select (inline) ── */
+.status-sel{background:#0f172a;border:1px solid #334155;border-radius:5px;padding:3px 6px;font-size:11px;color:#e2e8f0;cursor:pointer}
+
+/* ── Two-col layout ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .pipeline{grid-template-columns:1fr}
+  .form-grid,.two-col,.three-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Recruit<span>AI</span></div>
+    <div class="tagline">LATAM Recruitment Bot</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="goTo('candidates')" id="nav-candidates">
+      <span class="icon">👥</span> Candidatos
+    </div>
+    <div class="nav-section">Trabajos</div>
+    <div class="nav-item" onclick="goTo('search')" id="nav-search">
+      <span class="icon">🔍</span> Buscar trabajos
+    </div>
+    <div class="nav-item" onclick="goTo('pipeline')" id="nav-pipeline">
+      <span class="icon">📋</span> Pipeline
+    </div>
+    <div class="nav-section">Sistema</div>
+    <div class="nav-item" onclick="goTo('settings')" id="nav-settings">
+      <span class="icon">⚙️</span> Configuración
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="api-status" id="api-status-box">
+      <div class="label">Claude API</div>
+      <div class="val" id="api-status-val">Verificando…</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-bg" id="modal-bg" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+const API = '';
+let state = { candidates: [], currentCandidate: null, searchResults: [], allApps: [] };
+
+// ── Router ──────────────────────────────────────────────────────────────────
+function goTo(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+  const titles = { dashboard:'Dashboard', candidates:'Candidatos', search:'Buscar Trabajos', pipeline:'Pipeline de Aplicaciones', settings:'Configuración' };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  const actions = { candidates:'<button class="btn btn-primary btn-sm" onclick="openNewCandidate()">+ Nuevo candidato</button>', search:'', pipeline:'', settings:'', dashboard:'' };
+  document.getElementById('topbar-actions').innerHTML = actions[page] || '';
+  const renders = { dashboard: renderDashboard, candidates: renderCandidates, search: renderSearch, pipeline: renderPipeline, settings: renderSettings };
+  if (renders[page]) renders[page]();
+}
+
+// ── Utils ────────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || JSON.stringify(d));
+  return d;
+}
+
+function alert_(el, msg, type='error') {
+  if (!msg) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+function badge(status) {
+  const labels = { pending:'⏳ Pendiente', sent:'📤 Enviado', viewed:'👁 Visto', interview:'🎯 Entrevista', rejected:'✗ Rechazado' };
+  return `<span class="badge badge-${status}">${labels[status] || status}</span>`;
+}
+
+function platformBadge(p) {
+  return `<span class="badge badge-platform-${p}">${p}</span>`;
+}
+
+function timeAgo(iso) {
+  const d = new Date(iso), now = new Date();
+  const m = Math.floor((now - d) / 60000);
+  if (m < 1) return 'ahora';
+  if (m < 60) return `hace ${m}m`;
+  if (m < 1440) return `hace ${Math.floor(m/60)}h`;
+  return `hace ${Math.floor(m/1440)}d`;
+}
+
+function openModal(html) {
+  document.getElementById('modal-inner').innerHTML = html;
+  document.getElementById('modal-bg').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('modal-bg').style.display = 'none';
+}
+
+function spinner(text='Cargando…') {
+  return `<div style="text-align:center;padding:48px 20px"><span class="spinner" style="width:28px;height:28px;border-width:3px"></span><p style="margin-top:14px;color:#64748b;font-size:13px">${text}</p></div>`;
+}
+
+// ── API Status check ─────────────────────────────────────────────────────────
+async function checkApiStatus() {
+  try {
+    const r = await fetch(API + '/health');
+    const d = await r.json();
+    const box = document.getElementById('api-status-box');
+    const val = document.getElementById('api-status-val');
+    if (d.status === 'ok') {
+      box.className = 'api-status ok';
+      val.textContent = 'Conectado ✓';
+    }
+  } catch { }
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function renderDashboard() {
+  const el = document.getElementById('content');
+  el.innerHTML = spinner('Cargando métricas…');
+  try {
+    const d = await api('GET', '/api/stats');
+    const t = d.totals;
+    const st = d.applications_by_status || {};
+    const pt = d.jobs_by_platform || {};
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="s-label">Candidatos</div>
+          <div class="s-value">${t.candidates}</div>
+          <div class="s-sub">registrados en el sistema</div>
+        </div>
+        <div class="stat-card green">
+          <div class="s-label">Trabajos scrapeados</div>
+          <div class="s-value">${t.jobs_scraped}</div>
+          <div class="s-sub">de plataformas LATAM</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="s-label">Aplicaciones</div>
+          <div class="s-value">${t.applications}</div>
+          <div class="s-sub">pitches generados</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="s-label">Entrevistas</div>
+          <div class="s-value">${st.interview || 0}</div>
+          <div class="s-sub">en proceso</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-sm">
+          <h2 style="margin-bottom:14px">📈 Aplicaciones por estado</h2>
+          ${['pending','sent','viewed','interview','rejected'].map(s => {
+            const count = st[s] || 0;
+            const total = t.applications || 1;
+            const pct = Math.round(count / total * 100);
+            return `<div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                ${badge(s)}
+                <span style="font-size:12px;color:#64748b">${count}</span>
+              </div>
+              <div style="background:#334155;border-radius:99px;height:4px">
+                <div style="background:#0ea5e9;height:4px;border-radius:99px;width:${pct}%"></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="card card-sm">
+          <h2 style="margin-bottom:14px">🕐 Actividad reciente</h2>
+          ${d.recent_activity.length === 0
+            ? '<div class="empty"><div class="icon">📭</div><p>Sin actividad aún</p></div>'
+            : d.recent_activity.map(a => `
+              <div class="activity-item">
+                <div class="activity-dot ${a.status}"></div>
+                <div class="activity-text">
+                  <strong>${a.candidate}</strong> → ${a.job} en <strong>${a.company}</strong>
+                </div>
+                <div class="activity-time">${timeAgo(a.created_at)}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>
+
+      <div class="card card-sm">
+        <h2 style="margin-bottom:14px">🌎 Trabajos por plataforma</h2>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          ${Object.entries(pt).length === 0
+            ? '<span style="color:#64748b;font-size:13px">Sin datos aún. Usa "Buscar trabajos" para empezar.</span>'
+            : Object.entries(pt).map(([p,c]) => `
+                <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:14px 18px;text-align:center">
+                  ${platformBadge(p)}
+                  <div style="font-size:22px;font-weight:800;color:#f1f5f9;margin-top:8px">${c}</div>
+                  <div style="font-size:11px;color:#64748b">trabajos</div>
+                </div>
+              `).join('')
+          }
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-error">Error al cargar: ${e.message}</div>`;
+  }
+}
+
+// ── CANDIDATES ───────────────────────────────────────────────────────────────
+async function renderCandidates() {
+  const el = document.getElementById('content');
+  el.innerHTML = spinner();
+  try {
+    const d = await api('GET', '/api/users');
+    state.candidates = d.candidates;
+    if (!d.candidates.length) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="empty">
+            <div class="icon">👥</div>
+            <p>No hay candidatos registrados.<br>
+            <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openNewCandidate()">+ Registrar primer candidato</button></p>
+          </div>
+        </div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:18px 22px;border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between">
+          <div><h2>Candidatos registrados</h2><p class="sub" style="margin:0">${d.total} en total</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Nombre</th><th>Email</th><th>Skills</th><th>Exp.</th><th>Ubicación</th><th>Apps</th><th>Acciones</th>
+            </tr></thead>
+            <tbody>
+              ${d.candidates.map(c => `
+                <tr>
+                  <td class="td-main">${c.name}</td>
+                  <td>${c.email}</td>
+                  <td>${(c.skills||[]).slice(0,3).map(s=>`<span class="badge" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;margin-right:3px">${s}</span>`).join('')}${(c.skills||[]).length>3?`<span style="color:#475569;font-size:11px">+${c.skills.length-3}</span>`:''}</td>
+                  <td>${c.experience_years} años</td>
+                  <td>${c.location||'—'}</td>
+                  <td><span style="font-weight:700;color:#f1f5f9">${c.applications}</span></td>
+                  <td style="white-space:nowrap">
+                    <button class="btn btn-outline btn-xs" onclick="openCandidateDetail(${c.id})">Ver</button>
+                    <button class="btn btn-xs btn-danger" onclick="deleteCandidate(${c.id}, '${c.name}')">Eliminar</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+async function openCandidateDetail(id) {
+  try {
+    const [u, apps] = await Promise.all([
+      api('GET', `/api/users/${id}`),
+      api('GET', `/api/applications/${id}`)
+    ]);
+    state.currentCandidate = u;
+    openModal(`
+      <h3>👤 ${u.name}</h3>
+      <div class="two-col" style="margin-bottom:14px">
+        <div><label>Email</label><div style="color:#e2e8f0">${u.email}</div></div>
+        <div><label>Experiencia</label><div style="color:#e2e8f0">${u.experience_years} años</div></div>
+        <div><label>Ubicación</label><div style="color:#e2e8f0">${u.location||'—'}</div></div>
+        <div><label>Idiomas</label><div style="color:#e2e8f0">${(u.languages||[]).join(', ')||'—'}</div></div>
+      </div>
+      <label>Skills</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+        ${(u.skills||[]).map(s=>`<span class="badge" style="background:#0c2035;color:#38bdf8;border:1px solid #1e4060">${s}</span>`).join('')}
+      </div>
+      <hr/>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3>Aplicaciones (${apps.total})</h3>
+        <button class="btn btn-primary btn-sm" onclick="closeModal();goTo('search');state.currentCandidate=state.candidates.find(c=>c.id===${id})">+ Generar pitch</button>
+      </div>
+      ${apps.applications.length === 0
+        ? '<div class="empty" style="padding:24px"><div class="icon">📭</div><p>Sin aplicaciones aún</p></div>'
+        : apps.applications.slice(0,5).map(a => `
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:600;font-size:13px">${a.job_title} — ${a.company}</div>
+              ${badge(a.status)}
+            </div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.5">${a.pitch.slice(0,120)}…</div>
+          </div>
+        `).join('')
+      }
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+      </div>
+    `);
+  } catch(e) { alert(e.message); }
+}
+
+function openNewCandidate() {
+  const skills = [], langs = ['Español'];
+  openModal(`
+    <h3>➕ Nuevo candidato</h3>
+    <div id="modal-alert"></div>
+    <div class="form-grid">
+      <div><label>Nombre *</label><input id="mc-name" placeholder="Juan Pérez"/></div>
+      <div><label>Email *</label><input id="mc-email" type="email" placeholder="juan@ejemplo.com"/></div>
+      <div><label>Años de experiencia</label><input id="mc-exp" type="number" min="0" value="0"/></div>
+      <div><label>Ubicación</label><input id="mc-loc" placeholder="Ciudad de México"/></div>
+      <div class="full">
+        <label>Skills (Enter para agregar)</label>
+        <div class="tags-wrap" id="mc-skills-wrap"><input id="mc-skills-input" placeholder="Python, Excel, SQL…"/></div>
+      </div>
+      <div class="full">
+        <label>Idiomas (Enter para agregar)</label>
+        <div class="tags-wrap" id="mc-langs-wrap"><input id="mc-langs-input" placeholder="Español, Inglés…"/></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="mc-save-btn" onclick="saveNewCandidate()">Guardar candidato</button>
+    </div>
+  `);
+  initTagsInput('mc-skills-wrap','mc-skills-input',skills);
+  initTagsInput('mc-langs-wrap','mc-langs-input',langs);
+  window._mcSkills = skills;
+  window._mcLangs = langs;
+}
+
+async function saveNewCandidate() {
+  const btn = document.getElementById('mc-save-btn');
+  const alertEl = document.getElementById('modal-alert');
+  const name = document.getElementById('mc-name').value.trim();
+  const email = document.getElementById('mc-email').value.trim();
+  const exp = parseInt(document.getElementById('mc-exp').value)||0;
+  const loc = document.getElementById('mc-loc').value.trim();
+  if (!name||!email) { alert_(alertEl,'⚠️ Nombre y email son obligatorios.'); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  try {
+    await api('POST','/api/create-user',{name,email,skills:window._mcSkills,experience_years:exp,location:loc||null,languages:window._mcLangs.length?window._mcLangs:['Español']});
+    closeModal();
+    renderCandidates();
+  } catch(e) { alert_(alertEl,'❌ '+e.message); btn.disabled=false; btn.textContent='Guardar candidato'; }
+}
+
+async function deleteCandidate(id, name) {
+  if (!confirm(`¿Eliminar a ${name} y todas sus aplicaciones?`)) return;
+  try {
+    await fetch(API+`/api/users/${id}`,{method:'DELETE'});
+    renderCandidates();
+  } catch(e) { alert(e.message); }
+}
+
+// ── SEARCH ───────────────────────────────────────────────────────────────────
+function renderSearch() {
+  const el = document.getElementById('content');
+  const candidateOptions = state.candidates.length
+    ? state.candidates.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')
+    : '<option value="">— carga candidatos primero —</option>';
+
+  el.innerHTML = `
+    <div class="card">
+      <h2>🔍 Buscar vacantes</h2>
+      <p class="sub">Scrapeamos las plataformas en tiempo real. Los resultados se guardan automáticamente.</p>
+      <div id="search-alert"></div>
+      <div class="search-grid">
+        <div class="search-field">
+          <label>Puesto / Rol</label>
+          <div class="query-wrap">
+            <select id="sq-preset" onchange="onPresetChange()">
+              <option value="">— Elige un puesto —</option>
+              <optgroup label="Tecnología">
+                <option>Desarrollador Full Stack</option>
+                <option>Desarrollador Backend</option>
+                <option>Desarrollador Frontend</option>
+                <option>Desarrollador Mobile</option>
+                <option>Data Engineer</option>
+                <option>Data Scientist</option>
+                <option>DevOps Engineer</option>
+                <option>QA Tester</option>
+                <option>UX Designer</option>
+                <option>Product Manager</option>
+                <option>Scrum Master</option>
+                <option>Arquitecto de Software</option>
+              </optgroup>
+              <optgroup label="Ventas y Marketing">
+                <option>Ejecutivo de Ventas</option>
+                <option>Gerente Comercial</option>
+                <option>Marketing Digital</option>
+                <option>Community Manager</option>
+                <option>Analista de Marketing</option>
+              </optgroup>
+              <optgroup label="Administración y Finanzas">
+                <option>Contador</option>
+                <option>Analista Financiero</option>
+                <option>Recursos Humanos</option>
+                <option>Administrador de Empresas</option>
+                <option>Asistente Administrativo</option>
+              </optgroup>
+              <optgroup label="Operaciones">
+                <option>Jefe de Operaciones</option>
+                <option>Logística y Distribución</option>
+                <option>Atención al Cliente</option>
+                <option>Supervisor de Producción</option>
+              </optgroup>
+              <optgroup label="✏️ Otro (escribe abajo)">
+                <option value="__custom__">Personalizado…</option>
+              </optgroup>
+            </select>
+            <input id="sq" type="text" placeholder="O escribe cualquier puesto…" onkeydown="if(event.key==='Enter')doSearch()" oninput="onCustomInput()"/>
+          </div>
+        </div>
+        <div class="search-field">
+          <label>Plataforma</label>
+          <select id="sp">
+            <option value="all">🌎 Todas las plataformas (9)</option>
+            <optgroup label="── México ──">
+              <option value="computrabajo">🇲🇽 Computrabajo MX</option>
+              <option value="occ">🇲🇽 OCC</option>
+              <option value="bumeran">🇲🇽 Bumeran</option>
+            </optgroup>
+            <optgroup label="── Colombia ──">
+              <option value="computrabajo_co">🇨🇴 Computrabajo CO</option>
+              <option value="indeed">🇨🇴 El Empleo</option>
+            </optgroup>
+            <optgroup label="── Argentina ──">
+              <option value="computrabajo_ar">🇦🇷 Computrabajo AR</option>
+            </optgroup>
+            <optgroup label="── Perú ──">
+              <option value="computrabajo_pe">🇵🇪 Computrabajo PE</option>
+            </optgroup>
+            <optgroup label="── Chile ──">
+              <option value="computrabajo_cl">🇨🇱 Computrabajo CL</option>
+            </optgroup>
+            <optgroup label="── LATAM Tech / Remoto ──">
+              <option value="getonbrd">💻 Getonbrd (Remoto)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="search-field search-action">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary btn-lg" id="search-btn" onclick="doSearch()">🔍 Buscar vacantes</button>
+        </div>
+      </div>
+    </div>
+    <div id="search-results"></div>
+    <div id="pitch-area"></div>
+  `;
+
+  setTimeout(() => {
+    initSearchInputs();
+    if (state.currentCandidate) document.getElementById('sq').focus();
+  }, 0);
+}
+
+function onPresetChange() {
+  const preset = document.getElementById('sq-preset');
+  const input  = document.getElementById('sq');
+  if (preset.value && preset.value !== '__custom__') {
+    input.value = preset.value;
+    input.style.display = 'none';
+  } else if (preset.value === '__custom__') {
+    input.value = '';
+    input.style.display = '';
+    input.focus();
+  } else {
+    input.value = '';
+    input.style.display = 'none';
+  }
+}
+
+function onCustomInput() {
+  const preset = document.getElementById('sq-preset');
+  preset.value = '__custom__';
+}
+
+// hide text input initially — shown only for custom
+function initSearchInputs() {
+  const input = document.getElementById('sq');
+  if (input) input.style.display = 'none';
+}
+
+async function doSearch() {
+  const sqVal    = document.getElementById('sq').value.trim();
+  const preset   = document.getElementById('sq-preset').value;
+  const q        = sqVal || (preset !== '__custom__' ? preset : '');
+  const p        = document.getElementById('sp').value;
+  const alertEl  = document.getElementById('search-alert');
+  const btn      = document.getElementById('search-btn');
+  if (!q) { alert_(alertEl,'⚠️ Elige un puesto o escribe uno.'); return; }
+  alert_(alertEl,'');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Buscando…';
+  document.getElementById('search-results').innerHTML = spinner('Scrapeando plataformas…');
+  document.getElementById('pitch-area').innerHTML = '';
+
+  try {
+    const d = await api('POST','/api/search-jobs',{query:q,platform:p});
+    state.searchResults = d.jobs;
+    renderSearchResults(d.jobs, q);
+  } catch(e) {
+    document.getElementById('search-results').innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+  } finally {
+    btn.disabled=false; btn.innerHTML='Buscar';
+  }
+}
+
+async function renderSearchResults(jobs, query) {
+  // Load candidates for the selector
+  if (!state.candidates.length) {
+    try { const d = await api('GET','/api/users'); state.candidates = d.candidates; } catch {}
+  }
+
+  const el = document.getElementById('search-results');
+  if (!jobs.length) {
+    el.innerHTML = `<div class="card"><div class="empty"><div class="icon">🔍</div><p>Sin resultados para "<strong>${query}</strong>".<br>Prueba otro término.</p></div></div>`;
+    return;
+  }
+
+  const candidateSelect = state.candidates.length
+    ? `<select id="pitch-candidate" style="width:220px">
+        ${state.candidates.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+       </select>`
+    : `<span style="color:#f87171;font-size:12px">Primero crea un candidato</span>`;
+
+  el.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:12px">
+        <h2 style="flex:1">${jobs.length} vacantes encontradas</h2>
+        <span style="font-size:12px;color:#64748b">Candidato:</span>
+        ${candidateSelect}
+      </div>
+      <div style="padding:16px 20px">
+        <div class="job-list">
+          ${jobs.map(j => `
+            <div class="job-card">
+              <div class="job-info">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+                  <span class="job-title">${j.title}</span>
+                  ${platformBadge(j.platform)}
+                </div>
+                <div class="job-meta">
+                  <span>🏢 ${j.company}</span>
+                  <span>📍 ${j.location||'No especificada'}</span>
+                  ${j.salary?`<span>💰 ${j.salary}</span>`:''}
+                  ${j.posted?`<span class="posted-badge">🕐 ${j.posted}</span>`:''}
+                </div>
+              </div>
+              <a href="${j.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Ver vacante ↗</a>
+              <button class="btn btn-green btn-sm" onclick="generatePitch('${j.id}','${j.title.replace(/'/g,'')}','${j.company.replace(/'/g,'')}')">
+                ✍️ Generar pitch
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function generatePitch(jobId, jobTitle, jobCompany) {
+  const pitchArea = document.getElementById('pitch-area');
+  const selEl = document.getElementById('pitch-candidate');
+  const userId = selEl ? parseInt(selEl.value) : (state.candidates[0]?.id);
+  if (!userId) {
+    pitchArea.innerHTML = `<div class="alert alert-warn">⚠️ Primero <a href="#" onclick="goTo('candidates')" style="color:#fde68a">registra un candidato</a> antes de generar un pitch.</div>`;
+    return;
+  }
+
+  pitchArea.innerHTML = `<div class="card"><div style="text-align:center;padding:32px"><span class="spinner" style="width:32px;height:32px;border-width:3px"></span><p style="margin-top:14px;color:#64748b">Claude AI está redactando tu pitch para <strong style="color:#e2e8f0">${jobTitle}</strong>…</p></div></div>`;
+  pitchArea.scrollIntoView({behavior:'smooth',block:'start'});
+
+  try {
+    const d = await api('POST','/api/generate-application',{user_id:userId,job_id:jobId});
+    pitchArea.innerHTML = `
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div>
+            <h2>✅ Pitch generado</h2>
+            <p class="sub" style="margin:0">Para: ${d.job_title} en ${d.company} · App ID #${d.application_id}</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="copyPitch()">📋 Copiar</button>
+        </div>
+        <div class="pitch-box" id="pitch-text">${d.pitch}</div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="updateStatus(${d.application_id},'sent');this.textContent='✅ Marcado como enviado';this.disabled=true">📤 Marcar como enviado</button>
+          <button class="btn btn-outline btn-sm" onclick="doSearch()">← Buscar otra vacante</button>
+          <button class="btn btn-outline btn-sm" onclick="goTo('pipeline')">Ver pipeline →</button>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    pitchArea.innerHTML = `<div class="alert alert-error">❌ ${e.message}</div>`;
+  }
+}
+
+async function copyPitch() {
+  const t = document.getElementById('pitch-text')?.innerText;
+  if (!t) return;
+  await navigator.clipboard.writeText(t);
+}
+
+// ── PIPELINE ─────────────────────────────────────────────────────────────────
+async function renderPipeline() {
+  const el = document.getElementById('content');
+  el.innerHTML = spinner();
+  try {
+    const d = await api('GET','/api/applications');
+    state.allApps = d.applications;
+
+    const cols = { pending:[], sent:[], viewed:[], interview:[], rejected:[] };
+    d.applications.forEach(a => { if (cols[a.status]) cols[a.status].push(a); });
+
+    const colDef = [
+      {key:'pending',  label:'⏳ Pendiente',  color:'#fbbf24'},
+      {key:'sent',     label:'📤 Enviado',    color:'#38bdf8'},
+      {key:'viewed',   label:'👁 Visto',      color:'#4ade80'},
+      {key:'interview',label:'🎯 Entrevista', color:'#a78bfa'},
+      {key:'rejected', label:'✗ Rechazado',   color:'#f87171'},
+    ];
+
+    if (!d.total) {
+      el.innerHTML = `<div class="card"><div class="empty"><div class="icon">📋</div><p>No hay aplicaciones aún.<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="goTo('search')">Buscar trabajos →</button></p></div></div>`;
+      return;
+    }
+
+    el.innerHTML = `
+      <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:13px;color:#64748b">${d.total} aplicaciones en total · Arrastra las tarjetas para cambiar estado:</span>
+      </div>
+      <div class="pipeline">
+        ${colDef.map(col => `
+          <div class="pipeline-col">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:${col.color}">${col.label}</span>
+              <span class="pipeline-count">${cols[col.key].length}</span>
+            </div>
+            ${cols[col.key].length === 0
+              ? `<div style="text-align:center;padding:20px;color:#334155;font-size:12px">Sin aplicaciones</div>`
+              : cols[col.key].map(a => `
+                  <div class="pipeline-card" onclick="openAppDetail(${a.id})">
+                    <div class="pc-job">${a.job_title}</div>
+                    <div class="pc-company">🏢 ${a.company} ${platformBadge(a.platform||'')}</div>
+                    <div class="pc-candidate">👤 ${a.candidate}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                      <select class="status-sel" onchange="updateStatus(${a.id},this.value)" onclick="event.stopPropagation()">
+                        ${['pending','sent','viewed','interview','rejected'].map(s=>`<option value="${s}"${s===a.status?' selected':''}>${s}</option>`).join('')}
+                      </select>
+                      <div class="pc-date">${timeAgo(a.created_at)}</div>
+                    </div>
+                  </div>
+                `).join('')
+            }
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+async function openAppDetail(id) {
+  const a = state.allApps.find(x=>x.id===id);
+  if (!a) return;
+  openModal(`
+    <h3>📄 Aplicación #${a.id}</h3>
+    <div class="two-col" style="margin-bottom:14px">
+      <div><label>Vacante</label><div style="color:#e2e8f0;font-weight:600">${a.job_title}</div></div>
+      <div><label>Empresa</label><div style="color:#e2e8f0">${a.company}</div></div>
+      <div><label>Candidato</label><div style="color:#e2e8f0">${a.candidate}</div></div>
+      <div><label>Estado</label>${badge(a.status)}</div>
+    </div>
+    <label>Pitch generado</label>
+    <div class="pitch-box" id="modal-pitch" style="margin-bottom:14px">${a.pitch}</div>
+    <label>Cambiar estado</label>
+    <select id="modal-status" style="width:200px;margin-bottom:4px">
+      ${['pending','sent','viewed','interview','rejected'].map(s=>`<option value="${s}"${s===a.status?' selected':''}>${s}</option>`).join('')}
+    </select>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="navigator.clipboard.writeText(document.getElementById('modal-pitch').innerText)">📋 Copiar pitch</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+      <button class="btn btn-primary" onclick="updateStatus(${a.id},document.getElementById('modal-status').value);closeModal();renderPipeline()">Guardar estado</button>
+    </div>
+  `);
+}
+
+async function updateStatus(id, status) {
+  try { await api('PATCH',`/api/applications/${id}/status`,{status}); }
+  catch(e) { console.error(e); }
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+async function renderSettings() {
+  const el = document.getElementById('content');
+  el.innerHTML = `
+    <div class="card">
+      <h2>⚙️ Configuración del sistema</h2>
+      <p class="sub">Estado de los servicios y variables de entorno.</p>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Claude AI (Anthropic)</div>
+          <div class="setting-desc">Modelo de IA para generar los pitches</div>
+        </div>
+        <span class="setting-val" id="claude-model">claude-opus-4-5</span>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Base de datos</div>
+          <div class="setting-desc">SQLite local — archivo recruitment_bot.db</div>
+        </div>
+        <span class="setting-val">SQLite ✓</span>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Plataformas activas</div>
+          <div class="setting-desc">Fuentes de scraping funcionando</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <span class="badge badge-platform-computrabajo">Computrabajo</span>
+          <span class="badge badge-platform-indeed">El Empleo</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">ANTHROPIC_API_KEY</div>
+          <div class="setting-desc">Configúrala en el archivo .env del proyecto</div>
+        </div>
+        <span class="setting-val" id="key-status">Verificando…</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:14px">📖 Guía rápida</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[
+          ['1','Registra candidatos','Ve a Candidatos → + Nuevo candidato'],
+          ['2','Busca vacantes','Ve a Buscar Trabajos → escribe el puesto'],
+          ['3','Genera el pitch','Haz clic en "✍️ Generar pitch" en cualquier vacante'],
+          ['4','Gestiona el proceso','En Pipeline puedes mover cada aplicación por etapas'],
+        ].map(([n,t,d])=>`
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:26px;height:26px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${n}</div>
+            <div><div style="font-weight:600;font-size:13px;color:#f1f5f9">${t}</div><div style="font-size:12px;color:#64748b">${d}</div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Check API key status
+  try {
+    const r = await fetch(API+'/health');
+    document.getElementById('key-status').textContent = 'Servidor OK ✓';
+  } catch {
+    document.getElementById('key-status').textContent = 'Error de conexión';
+  }
+}
+
+// ── Tags input ───────────────────────────────────────────────────────────────
+function initTagsInput(wrapperId, inputId, list) {
+  const wrap = document.getElementById(wrapperId);
+  if (!wrap) return;
+  const input = document.getElementById(inputId);
+  wrap.addEventListener('click', () => input.focus());
+  input.addEventListener('keydown', e => {
+    if (['Enter',',','Tab'].includes(e.key) && input.value.trim()) {
+      e.preventDefault();
+      if (!list.includes(input.value.trim())) { list.push(input.value.trim()); renderTags(wrapperId, inputId, list); }
+      input.value='';
+    }
+    if (e.key==='Backspace' && !input.value && list.length) { list.pop(); renderTags(wrapperId, inputId, list); }
+  });
+}
+function renderTags(wrapperId, inputId, list) {
+  const wrap = document.getElementById(wrapperId);
+  const input = document.getElementById(inputId);
+  if (!wrap || !input) return;
+  wrap.innerHTML='';
+  list.forEach((t,i) => {
+    const tag = document.createElement('div');
+    tag.className='tag';
+    tag.innerHTML=`${t}<button onclick="removeTag('${wrapperId}','${inputId}',${i})">×</button>`;
+    wrap.appendChild(tag);
+  });
+  wrap.appendChild(input);
+  input.focus();
+}
+function removeTag(wrapperId, inputId, i) {
+  if (wrapperId.includes('skills')) window._mcSkills.splice(i,1), renderTags(wrapperId, inputId, window._mcSkills);
+  else window._mcLangs.splice(i,1), renderTags(wrapperId, inputId, window._mcLangs);
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+checkApiStatus();
+goTo('dashboard');
+
+// Preload candidates in background
+api('GET','/api/users').then(d => { state.candidates = d.candidates; }).catch(()=>{});
+</script>
+</body>
+</html>

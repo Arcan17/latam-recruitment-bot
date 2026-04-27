@@ -1,0 +1,29 @@
+# Variables de entorno y claves privadas
+.env
+*.env
+
+# Base de datos
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/
+
+# Archivos temporales
+*.tmp
+*.bak
+*.log
